@@ -17,7 +17,7 @@ Thumbs.db
 # Notebooks
 .ipynb_checkpoints/
 
-# Data and models are too large for Git; see data/README.md
+# Veri ve modeller Git için fazla büyük; bkz. data/README.md
 data/raw/*
 data/processed/*
 !data/raw/.gitkeep
@@ -25,6 +25,6 @@ data/processed/*
 models/*
 !models/.gitkeep
 
-# Local secrets
+# Yerel gizli bilgiler
 .env
 .streamlit/secrets.toml

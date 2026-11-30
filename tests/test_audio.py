@@ -13,12 +13,12 @@ def test_validate_upload_accepts_supported_format(wav_bytes):
 
 @pytest.mark.parametrize("name", ["notes.txt", "video.mp4", "noextension"])
 def test_validate_upload_rejects_unsupported_format(name, wav_bytes):
-    with pytest.raises(AudioValidationError, match="Unsupported"):
+    with pytest.raises(AudioValidationError, match="Desteklenmeyen"):
         validate_upload(name, wav_bytes)
 
 
 def test_validate_upload_rejects_empty_file():
-    with pytest.raises(AudioValidationError, match="empty"):
+    with pytest.raises(AudioValidationError, match="boş"):
         validate_upload("a.wav", b"")
 
 
@@ -30,12 +30,12 @@ def test_load_audio_resamples_to_project_rate(wav_bytes):
 
 
 def test_load_audio_rejects_too_short(short_wav_bytes):
-    with pytest.raises(AudioValidationError, match="at least"):
+    with pytest.raises(AudioValidationError, match="en az"):
         load_audio(short_wav_bytes)
 
 
 def test_load_audio_rejects_garbage():
-    with pytest.raises(AudioValidationError, match="decoded"):
+    with pytest.raises(AudioValidationError, match="çözümlenemedi"):
         load_audio(b"this is not audio" * 100)
 
 

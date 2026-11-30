@@ -1,7 +1,7 @@
-"""Prediction engine: the contract between the models (Person 2) and the app (Person 3).
+"""Tahmin motoru: modeller (2. Kişi) ile uygulama (3. Kişi) arasındaki sözleşme.
 
-The app only ever calls `load_predictor()` and `Predictor.predict(y, sr)`.
-As long as a new model implements `Predictor`, the app needs no changes.
+Uygulama yalnızca `load_predictor()` ve `Predictor.predict(y, sr)` çağırır.
+Yeni bir model `Predictor` yapısına uyduğu sürece uygulamada değişiklik gerekmez.
 """
 
 from __future__ import annotations
@@ -20,7 +20,7 @@ from soundscape.audio.preprocessing import preprocess
 
 @dataclass
 class Prediction:
-    """Result of one prediction. `scores` maps every class key to a probability (sum = 1)."""
+    """Tek bir tahminin sonucu. `scores` her sınıf anahtarını bir olasılığa eşler (toplam = 1)."""
 
     label: str
     confidence: float
@@ -64,9 +64,9 @@ def _build_prediction(probs: np.ndarray, classes: list[str], name: str, started:
 
 
 class SklearnPredictor:
-    """Wraps a scikit-learn pipeline saved with joblib by `scripts/train_baseline.py`.
+    """`scripts/train_baseline.py` ile joblib olarak kaydedilen scikit-learn modelini sarar.
 
-    Expected file content: {"model": estimator_with_predict_proba, "classes": [...],
+    Dosya içeriği: {"model": predict_proba destekleyen model, "classes": [...],
     "feature_version": int, "name": str}.
     """
 
@@ -79,8 +79,8 @@ class SklearnPredictor:
         self.name: str = bundle.get("name", type(self.model).__name__)
         if bundle.get("feature_version") != FEATURE_VERSION:
             raise ValueError(
-                f"Model was trained with feature version {bundle.get('feature_version')}, "
-                f"current version is {FEATURE_VERSION}. Retrain the model."
+                f"Model {bundle.get('feature_version')} numaralı özellik sürümüyle eğitilmiş, "
+                f"güncel özellik sürümü {FEATURE_VERSION}. Modeli yeniden eğitin."
             )
 
     def predict(self, y: np.ndarray, sr: int) -> Prediction:
@@ -91,14 +91,14 @@ class SklearnPredictor:
 
 
 class DemoPredictor:
-    """Placeholder used until a trained model exists in models/.
+    """models/ klasöründe eğitilmiş model bulunana kadar kullanılan geçici tahminci.
 
-    It does NOT classify anything: scores are derived from simple signal
-    statistics so the interface can be developed and demonstrated end to end.
-    Every result is marked `is_demo=True` and the app says so clearly.
+    Gerçek bir sınıflandırma YAPMAZ: skorlar basit sinyal istatistiklerinden
+    üretilir, böylece arayüz baştan sona geliştirilip gösterilebilir. Her sonuç
+    `is_demo=True` olarak işaretlenir ve uygulama bunu açıkça belirtir.
     """
 
-    name = "Demo (no trained model)"
+    name = "Demo (eğitilmiş model yok)"
 
     def predict(self, y: np.ndarray, sr: int) -> Prediction:
         started = time.perf_counter()
@@ -107,12 +107,12 @@ class DemoPredictor:
         rng = np.random.default_rng(seed)
         probs = rng.dirichlet(np.ones(len(config.CLASS_NAMES)))
         pred = _build_prediction(probs, config.CLASS_NAMES, self.name, started, is_demo=True)
-        pred.notes.append("Demo mode: no trained model was found, so these scores are not real predictions.")
+        pred.notes.append("Demo modu: eğitilmiş model bulunamadığı için bu skorlar gerçek tahmin değildir.")
         return pred
 
 
 def load_predictor(path: Path = config.DEFAULT_MODEL_PATH) -> Predictor:
-    """Load the trained model if present, otherwise fall back to the demo predictor."""
+    """Eğitilmiş model varsa onu yükler, yoksa demo tahminciye geçer."""
     if Path(path).exists():
         return SklearnPredictor(Path(path))
     return DemoPredictor()

@@ -1,7 +1,7 @@
 [project]
 name = "soundscape"
 version = "0.1.0"
-description = "AI-based acoustic environment classification with forensic reporting"
+description = "Yapay zekâ destekli ses ortamı sınıflandırma ve adli analiz raporlama"
 requires-python = ">=3.10"
 readme = "README.md"
 

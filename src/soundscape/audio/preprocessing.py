@@ -1,6 +1,6 @@
-"""Preprocessing applied identically during training and prediction.
+"""Eğitim ve tahmin sırasında aynı şekilde uygulanan ön işleme adımları.
 
-Owner: Person 1.
+Sorumlu: 1. Kişi.
 """
 
 from __future__ import annotations
@@ -11,13 +11,13 @@ from soundscape import config
 
 
 def normalize(y: np.ndarray) -> np.ndarray:
-    """Peak-normalise to [-1, 1]. Silent input is returned unchanged."""
+    """Sinyali tepe değerine göre [-1, 1] aralığına ölçekler. Sessiz sinyal değişmeden döner."""
     peak = np.max(np.abs(y)) if y.size else 0.0
     return y / peak if peak > 0 else y
 
 
 def fix_length(y: np.ndarray, sr: int, duration: float = config.CLIP_DURATION) -> np.ndarray:
-    """Cut or zero-pad the signal to exactly `duration` seconds (centre crop)."""
+    """Sinyali tam olarak `duration` saniyeye getirir: uzunsa ortadan kırpar, kısaysa sıfırla doldurur."""
     target = int(round(sr * duration))
     if y.size > target:
         start = (y.size - target) // 2
@@ -28,5 +28,5 @@ def fix_length(y: np.ndarray, sr: int, duration: float = config.CLIP_DURATION) -
 
 
 def preprocess(y: np.ndarray, sr: int) -> np.ndarray:
-    """Full preprocessing chain used before feature extraction."""
+    """Özellik çıkarımından önce uygulanan ön işleme zinciri."""
     return fix_length(normalize(y), sr)

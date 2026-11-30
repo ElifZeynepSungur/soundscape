@@ -1,7 +1,7 @@
-"""Interactive Plotly figures used by the app.
+"""Uygulamada kullanılan etkileşimli Plotly grafikleri.
 
-All functions are pure (array in, figure out) so they can be unit-tested
-without running Streamlit.
+Tüm fonksiyonlar saftır (dizi girer, grafik çıkar); bu sayede Streamlit
+çalıştırmadan birim testleri yazılabilir.
 """
 
 from __future__ import annotations
@@ -28,12 +28,13 @@ def _layout(fig: go.Figure, title: str, x_title: str, y_title: str, height: int 
         plot_bgcolor="rgba(0,0,0,0)",
         paper_bgcolor="rgba(0,0,0,0)",
         showlegend=False,
+        separators=",.",
     )
     return fig
 
 
 def waveform_figure(y: np.ndarray, sr: int) -> go.Figure:
-    """Amplitude over time. Long signals are downsampled with a min/max envelope."""
+    """Zamana göre genlik. Uzun sinyaller min/maks zarfı ile seyreltilerek çizilir."""
     if y.size > MAX_WAVEFORM_POINTS:
         bins = MAX_WAVEFORM_POINTS // 2
         chunks = np.array_split(y, bins)
@@ -50,7 +51,7 @@ def waveform_figure(y: np.ndarray, sr: int) -> go.Figure:
     else:
         t = np.arange(y.size) / sr
         fig = go.Figure(go.Scatter(x=t, y=y, mode="lines", line={"width": 0.8, "color": ACCENT}))
-    return _layout(fig, "Waveform", "Time (s)", "Amplitude")
+    return _layout(fig, "Dalga formu", "Zaman (sn)", "Genlik")
 
 
 def _heatmap(matrix: np.ndarray, sr: int, title: str, y_title: str, y_values, colorbar: str) -> go.Figure:
@@ -59,23 +60,23 @@ def _heatmap(matrix: np.ndarray, sr: int, title: str, y_title: str, y_values, co
     fig = go.Figure(
         go.Heatmap(z=matrix, x=t, y=y_values, colorscale="Viridis", colorbar={"title": colorbar})
     )
-    return _layout(fig, title, "Time (s)", y_title, height=320)
+    return _layout(fig, title, "Zaman (sn)", y_title, height=320)
 
 
 def spectrogram_figure(mel_db: np.ndarray, sr: int) -> go.Figure:
     import librosa
 
     mel_freqs = librosa.mel_frequencies(n_mels=mel_db.shape[0], fmax=sr / 2)
-    return _heatmap(mel_db, sr, "Mel spectrogram", "Frequency (Hz)", mel_freqs, "dB")
+    return _heatmap(mel_db, sr, "Mel spektrogram", "Frekans (Hz)", mel_freqs, "dB")
 
 
 def mfcc_figure(mfcc: np.ndarray, sr: int) -> go.Figure:
-    return _heatmap(mfcc, sr, "MFCC", "Coefficient", np.arange(1, mfcc.shape[0] + 1), "Value")
+    return _heatmap(mfcc, sr, "MFCC", "Katsayı", np.arange(1, mfcc.shape[0] + 1), "Değer")
 
 
 def prediction_figure(pred: Prediction) -> go.Figure:
-    """Horizontal bar chart of class probabilities, best class highlighted."""
-    ranked = pred.ranked()[::-1]  # lowest first so the best ends on top
+    """Sınıf olasılıklarının yatay çubuk grafiği; en olası sınıf vurgulanır."""
+    ranked = pred.ranked()[::-1]  # en düşük önce, böylece en olası sınıf en üstte kalır
     labels = [config.CLASSES.get(k, k) for k, _ in ranked]
     values = [v * 100 for _, v in ranked]
     top_colour = UNCERTAIN if pred.is_uncertain else ACCENT
@@ -83,12 +84,12 @@ def prediction_figure(pred: Prediction) -> go.Figure:
     fig = go.Figure(
         go.Bar(
             x=values, y=labels, orientation="h", marker_color=colours,
-            text=[f"{v:.1f}%" for v in values], textposition="outside", cliponaxis=False,
+            text=[f"%{v:.1f}".replace(".", ",") for v in values], textposition="outside", cliponaxis=False,
         )
     )
     fig.add_vline(
         x=config.CONFIDENCE_THRESHOLD * 100, line_dash="dot", line_color=UNCERTAIN,
-        annotation_text="confidence threshold", annotation_position="top",
+        annotation_text="güven eşiği", annotation_position="top",
     )
     fig.update_xaxes(range=[0, 110])
-    return _layout(fig, "Environment probabilities", "Probability (%)", "", height=300)
+    return _layout(fig, "Ortam olasılıkları", "Olasılık (%)", "", height=300)

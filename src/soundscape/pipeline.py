@@ -1,7 +1,7 @@
-"""End-to-end analysis: the single integration point between all modules.
+"""Uçtan uca analiz: tüm modüllerin tek entegrasyon noktası.
 
-The app calls `analyse()` and never touches the individual modules directly,
-which keeps the UI simple and makes the full flow testable without Streamlit.
+Uygulama yalnızca `analyse()` fonksiyonunu çağırır, modüllere doğrudan
+erişmez. Bu sayede arayüz sade kalır ve tüm akış Streamlit olmadan test edilebilir.
 """
 
 from __future__ import annotations
@@ -27,12 +27,12 @@ class AnalysisResult:
 
 
 def analyse(filename: str, data: bytes, predictor: Predictor) -> AnalysisResult:
-    """Validate, load, inspect and classify one uploaded file.
+    """Yüklenen bir dosyayı doğrular, yükler, inceler ve sınıflandırır.
 
-    Raises `AudioValidationError` with a user-facing message if the file is unusable.
+    Dosya kullanılamıyorsa kullanıcıya gösterilecek mesajla `AudioValidationError` fırlatır.
     """
     ext = validate_upload(filename, data)
-    hashes = compute_hashes(data)          # hash the original bytes before anything else
+    hashes = compute_hashes(data)          # özetler her şeyden önce, orijinal baytlar üzerinden alınır
     metadata = extract_metadata(filename, data, ext)
     signal, sr = load_audio(data)
     if metadata.duration_sec is None:

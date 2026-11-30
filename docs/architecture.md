@@ -1,45 +1,47 @@
-# Architecture
+# Mimari
 
-## Module contracts
+## Modüller arası sözleşmeler
 
-The three parts of the team meet at a few small, stable interfaces. As long as
-these signatures stay the same, each person can change their own module freely.
+Ekibin üç parçası birkaç küçük ve sabit arayüz üzerinden buluşur. Bu
+fonksiyonların imzaları değişmediği sürece herkes kendi modülünü rahatça
+değiştirebilir.
 
-| Interface | Owner | Used by |
+| Arayüz | Sorumlu | Kullanan |
 |---|---|---|
-| `audio.validate_upload(filename, data) -> ext` | Person 1 | pipeline |
-| `audio.load_audio(path_or_bytes) -> (y, sr)` | Person 1 | pipeline, training |
-| `audio.preprocess(y, sr) -> y` | Person 1 | models |
-| `audio.extract_feature_vector(y, sr) -> np.ndarray` (length `FEATURE_SIZE`) | Person 1 | models, training |
-| `models.load_predictor() -> Predictor` | Person 2 | app |
-| `Predictor.predict(y, sr) -> Prediction` | Person 2 | pipeline |
-| `pipeline.analyse(filename, data, predictor) -> AnalysisResult` | Person 3 | app |
+| `audio.validate_upload(filename, data) -> ext` | 1. Kişi | pipeline |
+| `audio.load_audio(yol_veya_baytlar) -> (y, sr)` | 1. Kişi | pipeline, eğitim |
+| `audio.preprocess(y, sr) -> y` | 1. Kişi | modeller |
+| `audio.extract_feature_vector(y, sr) -> np.ndarray` (uzunluk `FEATURE_SIZE`) | 1. Kişi | modeller, eğitim |
+| `models.load_predictor() -> Predictor` | 2. Kişi | uygulama |
+| `Predictor.predict(y, sr) -> Prediction` | 2. Kişi | pipeline |
+| `pipeline.analyse(filename, data, predictor) -> AnalysisResult` | 3. Kişi | uygulama |
 
-### Rules
+### Kurallar
 
-1. **Constants live in `config.py`.** Sample rate, clip length, class list and the
-   confidence threshold are never hard-coded elsewhere.
-2. **Feature changes need a version bump.** If `extract_feature_vector` changes
-   length or order, increment `FEATURE_VERSION`; old models then refuse to load
-   instead of silently giving wrong results.
-3. **Models are saved as a bundle**: `{"model", "classes", "feature_version", "name"}`
-   via joblib at `models/soundscape_model.joblib`.
-4. **User-facing errors** are raised as `AudioValidationError` with a readable message;
-   the app shows the message as-is.
-5. **Hashes are computed on the original uploaded bytes**, before decoding or resampling.
+1. **Sabit değerler `config.py` içinde durur.** Örnekleme hızı, kayıt uzunluğu,
+   sınıf listesi ve güven eşiği başka hiçbir yerde elle yazılmaz.
+2. **Özellik değişikliği sürüm artırmayı gerektirir.** `extract_feature_vector`
+   çıktısının uzunluğu veya sırası değişirse `FEATURE_VERSION` artırılır; böylece
+   eski modeller sessizce yanlış sonuç vermek yerine yüklenmeyi reddeder.
+3. **Modeller paket olarak kaydedilir:** `{"model", "classes", "feature_version", "name"}`
+   joblib ile `models/soundscape_model.joblib` yoluna.
+4. **Kullanıcıya gösterilecek hatalar** okunabilir bir mesajla `AudioValidationError`
+   olarak fırlatılır; uygulama bu mesajı olduğu gibi gösterir.
+5. **Özetler (hash) yüklenen orijinal baytlar üzerinden**, çözümleme veya yeniden
+   örneklemeden önce hesaplanır.
 
-## Adding a new model (Person 2)
+## Yeni model ekleme (2. Kişi)
 
-Implement a class with a `name` attribute and a `predict(y, sr) -> Prediction`
-method (see `SklearnPredictor`), then return it from `load_predictor()`.
-For a CNN, the predictor can call `audio.compute_mel_spectrogram` itself.
-No UI changes are needed.
+`name` özelliği ve `predict(y, sr) -> Prediction` metodu olan bir sınıf yazın
+(örnek: `SklearnPredictor`) ve `load_predictor()` içinden döndürün. CNN için
+tahminci `audio.compute_mel_spectrogram` fonksiyonunu kendisi çağırabilir.
+Arayüzde değişiklik gerekmez.
 
-## Prediction flow
+## Tahmin akışı
 
-1. `validate_upload` checks extension, size and emptiness
-2. `compute_hashes` and `extract_metadata` read the original bytes
-3. `load_audio` decodes to mono at `SAMPLE_RATE` and checks the minimum duration
-4. Mel spectrogram and MFCC are computed for display
-5. The predictor preprocesses, extracts features and returns class probabilities
-6. If the top probability is below `CONFIDENCE_THRESHOLD`, the UI and report show a warning
+1. `validate_upload` uzantıyı, boyutu ve dosyanın boş olup olmadığını kontrol eder
+2. `compute_hashes` ve `extract_metadata` orijinal baytları okur
+3. `load_audio` sesi `SAMPLE_RATE` hızında mono olarak çözer ve en kısa süreyi kontrol eder
+4. Gösterim için mel spektrogram ve MFCC hesaplanır
+5. Tahminci ön işleme yapar, özellikleri çıkarır ve sınıf olasılıklarını döndürür
+6. En yüksek olasılık `CONFIDENCE_THRESHOLD` altındaysa arayüz ve rapor uyarı gösterir

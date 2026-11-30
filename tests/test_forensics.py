@@ -29,4 +29,4 @@ def test_metadata_from_wav(wav_bytes):
 def test_metadata_unknown_format_does_not_crash():
     meta = extract_metadata("x.m4a", b"\x00" * 100, "m4a")
     assert meta.sample_rate is None
-    assert ("Channels", "unknown") in meta.as_rows()
+    assert ("Kanal sayısı", "bilinmiyor") in meta.as_rows()

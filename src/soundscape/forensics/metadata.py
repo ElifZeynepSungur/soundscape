@@ -1,4 +1,4 @@
-"""Technical metadata of the original (not resampled) file."""
+"""Orijinal (yeniden örneklenmemiş) dosyanın teknik metadata bilgileri."""
 
 from __future__ import annotations
 
@@ -21,45 +21,47 @@ class AudioMetadata:
     subtype: str | None = None
 
     def as_rows(self) -> list[tuple[str, str]]:
-        """Human-readable (label, value) pairs for tables and reports."""
+        """Tablo ve raporlar için okunabilir (etiket, değer) çiftleri."""
         labels = {
-            "filename": "File name",
-            "file_format": "Format",
-            "size_bytes": "Size",
-            "sample_rate": "Original sample rate",
-            "channels": "Channels",
-            "duration_sec": "Duration",
-            "subtype": "Encoding",
-            "analysed_at_utc": "Analysed at (UTC)",
+            "filename": "Dosya adı",
+            "file_format": "Biçim",
+            "size_bytes": "Boyut",
+            "sample_rate": "Orijinal örnekleme hızı",
+            "channels": "Kanal sayısı",
+            "duration_sec": "Süre",
+            "subtype": "Kodlama",
+            "analysed_at_utc": "Analiz zamanı (UTC)",
         }
         rows = []
         for key, value in asdict(self).items():
             if value is None:
-                value = "unknown"
+                value = "bilinmiyor"
             elif key == "size_bytes":
-                value = f"{value:,} bytes ({value / 1024 / 1024:.2f} MB)"
+                count = f"{value:,}".replace(",", ".")
+                mb = f"{value / 1024 / 1024:.2f}".replace(".", ",")
+                value = f"{count} bayt ({mb} MB)"
             elif key == "sample_rate":
                 value = f"{value} Hz"
             elif key == "duration_sec":
-                value = f"{value:.2f} s"
+                value = f"{value:.2f} sn".replace(".", ",")
             rows.append((labels[key], str(value)))
         return rows
 
 
 def extract_metadata(filename: str, data: bytes, ext: str) -> AudioMetadata:
-    """Read header information. Formats soundfile cannot parse (e.g. m4a) keep None fields."""
+    """Dosya başlığındaki bilgileri okur. soundfile'ın çözemediği biçimlerde (ör. m4a) alanlar boş kalır."""
     meta = AudioMetadata(
         filename=filename,
         file_format=ext.upper(),
         size_bytes=len(data),
-        analysed_at_utc=datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S"),
+        analysed_at_utc=datetime.now(timezone.utc).strftime("%d.%m.%Y %H:%M:%S"),
     )
     try:
         info = sf.info(io.BytesIO(data))
         meta.sample_rate = int(info.samplerate)
         meta.channels = int(info.channels)
         meta.duration_sec = float(info.duration)
-        meta.subtype = info.subtype_info or info.subtype
+        meta.subtype = info.subtype
     except Exception:
         pass
     return meta

@@ -1,4 +1,4 @@
-"""Forensic helpers: file integrity hashes and audio metadata."""
+"""Adli bilişim yardımcıları: dosya bütünlüğü özetleri ve ses metadata'sı."""
 
 from .integrity import compute_hashes
 from .metadata import AudioMetadata, extract_metadata

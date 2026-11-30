@@ -60,12 +60,12 @@ yazılıdır; bir imzayı değiştirmeden önce onu kullanan kişiye haber verin
 
 ## Commit mesajları
 
-İngilizce, emir kipinde ve kısa: `Add MFCC delta features`, `Fix crash on empty upload`.
+Türkçe, kısa ve ne yapıldığını anlatan: `MFCC delta özellikleri eklendi`, `Boş dosya yüklemede çökme düzeltildi`.
 
 ## Kod kuralları
 
 - Sabit değerler (`SAMPLE_RATE`, sınıf listesi, eşik) sadece `config.py` içinde.
 - Yeni fonksiyon = yeni test (`tests/` altında).
-- Kod ve yorumlar İngilizce; ekip içi belgeler Türkçe olabilir.
+- Yorumlar, belgeler ve kullanıcıya görünen tüm metinler Türkçe; değişken ve fonksiyon adları İngilizce.
 - Push etmeden önce: `pytest` ve `ruff check .`
 - Veri dosyaları ve eğitilmiş modeller Git'e eklenmez (`.gitignore` bunu engeller).

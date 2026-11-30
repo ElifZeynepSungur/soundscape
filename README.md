@@ -1,35 +1,36 @@
 # 🎧 SoundScape AI
 
-[![Tests](https://github.com/ElifZeynepSungur/soundscape/actions/workflows/tests.yml/badge.svg)](https://github.com/ElifZeynepSungur/soundscape/actions/workflows/tests.yml)
+[![Testler](https://github.com/ElifZeynepSungur/soundscape/actions/workflows/tests.yml/badge.svg)](https://github.com/ElifZeynepSungur/soundscape/actions/workflows/tests.yml)
 ![Python](https://img.shields.io/badge/python-3.10%2B-blue)
-![Streamlit](https://img.shields.io/badge/UI-Streamlit-FF4B4B)
+![Streamlit](https://img.shields.io/badge/aray%C3%BCz-Streamlit-FF4B4B)
 
-**SoundScape AI** analyses an audio recording and estimates what **type of
-environment** it was recorded in, with forensic features such as file
-integrity hashes, metadata extraction and a downloadable PDF report.
+**SoundScape AI**, bir ses kaydını analiz ederek kaydın **hangi tür ortamda**
+alınmış olabileceğini tahmin eden, yapay zekâ destekli bir ses analiz ve
+sınıflandırma sistemidir. Dosya bütünlüğü özetleri, metadata analizi ve
+indirilebilir PDF raporu gibi adli bilişim özellikleriyle desteklenmiştir.
 
-| Class | Description |
+| Sınıf | Ortam |
 |---|---|
-| `street` | City centre / street |
-| `forest` | Forest / nature |
-| `office` | Office |
-| `home` | Home |
-| `metro` | Metro station |
+| `street` | Şehir merkezi / cadde |
+| `forest` | Orman / doğa |
+| `office` | Ofis |
+| `home` | Ev |
+| `metro` | Metro istasyonu |
 
-> **Scope:** the system does **not** determine a geographic location or address.
-> It only estimates the *type* of acoustic environment.
+> **Kapsam:** Sistem kesin coğrafi konum veya adres tespiti **yapmaz**;
+> yalnızca sesin ait olabileceği ortam **türünü** tahmin eder.
 
-## Features
+## Özellikler
 
-- Upload audio (WAV, MP3, FLAC, OGG, M4A) or record directly from the microphone
-- In-browser playback, waveform, mel spectrogram and MFCC visualisation
-- Environment prediction with per-class probabilities
-- Warning for low-confidence (uncertain) predictions
-- File metadata and MD5 / SHA-1 / SHA-256 integrity hashes of the original bytes
-- One-click PDF analysis report
-- Modular, tested code with CI on every push
+- Ses dosyası yükleme (WAV, MP3, FLAC, OGG, M4A) veya mikrofonla doğrudan kayıt
+- Tarayıcıda dinleme, dalga formu, mel spektrogram ve MFCC grafikleri
+- Sınıf bazında olasılıklarla ortam tahmini
+- Düşük güvenli (belirsiz) tahminlerde uyarı
+- Dosya metadata'sı ve orijinal baytlar üzerinden MD5 / SHA-1 / SHA-256 özetleri
+- Tek tıkla PDF analiz raporu
+- Modüler ve test edilmiş kod; her push'ta otomatik testler (GitHub Actions)
 
-## Quick start
+## Hızlı başlangıç
 
 ```bash
 git clone https://github.com/ElifZeynepSungur/soundscape.git
@@ -38,89 +39,92 @@ python -m venv .venv
 source .venv/bin/activate          # Windows: .venv\Scripts\activate
 pip install -r requirements-dev.txt
 
-streamlit run app.py               # open http://localhost:8501
+streamlit run app.py               # tarayıcıda http://localhost:8501 açılır
 ```
 
-Without a trained model the app runs in **demo mode** (clearly labelled,
-placeholder scores) so the interface can be used before training is done.
+Eğitilmiş model yokken uygulama **demo modunda** çalışır: ekranda açıkça
+belirtilir ve skorlar gerçek tahmin değildir. Bu sayede arayüz, model
+eğitimi tamamlanmadan da kullanılabilir.
 
-### Train the baseline model
+### Temel modeli eğitme
 
-Put the dataset under `data/raw/<class>/` (see [data/README.md](data/README.md)), then:
+Veri setini `data/raw/<sınıf>/` altına yerleştirin ([data/README.md](data/README.md)), ardından:
 
 ```bash
-python scripts/train_baseline.py   # writes models/soundscape_model.joblib
+python scripts/train_baseline.py   # models/soundscape_model.joblib dosyasını oluşturur
 ```
 
-The app picks up the model automatically on the next start.
+Uygulama bir sonraki açılışta modeli kendiliğinden kullanmaya başlar.
 
-### Run the tests
+### Testleri çalıştırma
 
 ```bash
 pytest
 ```
 
-## Architecture
+## Mimari
 
 ```
-upload / microphone
+dosya yükleme / mikrofon
         │
         ▼
- audio.loader ──► forensics (hashes, metadata)
+ audio.loader ──► forensics (özetler, metadata)
         │
         ▼
- audio.preprocessing ──► audio.features (MFCC + spectral)
+ audio.preprocessing ──► audio.features (MFCC + spektral özellikler)
         │
         ▼
- models.predictor  ──►  Prediction (label, scores, confidence)
+ models.predictor  ──►  Prediction (sınıf, skorlar, güven)
         │
         ▼
- app (Streamlit UI, Plotly charts, PDF report)
+ app (Streamlit arayüzü, Plotly grafikleri, PDF raporu)
 ```
 
-`src/soundscape/pipeline.py` is the single integration point: the UI calls
-`analyse()` and never talks to the individual modules directly. More detail in
+`src/soundscape/pipeline.py` tek entegrasyon noktasıdır: arayüz yalnızca
+`analyse()` fonksiyonunu çağırır, modüllere doğrudan erişmez. Ayrıntılar:
 [docs/architecture.md](docs/architecture.md).
 
 ```
 soundscape/
-├── app.py                     # Streamlit entry point
+├── app.py                     # Streamlit giriş noktası
 ├── src/soundscape/
-│   ├── config.py              # shared constants (classes, sample rate, thresholds)
-│   ├── pipeline.py            # end-to-end analysis
-│   ├── audio/                 # loading, preprocessing, features      (Person 1)
-│   ├── forensics/             # hashes, metadata                       (Person 1)
-│   ├── models/                # predictor interface, models            (Person 2)
-│   └── app/                   # plots, PDF report                      (Person 3)
-├── scripts/train_baseline.py  # baseline training                      (Person 2)
-├── tests/                     # pytest suite
+│   ├── config.py              # ortak sabitler (sınıflar, örnekleme hızı, eşikler)
+│   ├── pipeline.py            # uçtan uca analiz
+│   ├── audio/                 # yükleme, ön işleme, özellik çıkarımı   (1. Kişi)
+│   ├── forensics/             # özetler (hash), metadata               (1. Kişi)
+│   ├── models/                # tahmin motoru, modeller                 (2. Kişi)
+│   └── app/                   # grafikler, PDF raporu                   (3. Kişi)
+├── scripts/train_baseline.py  # temel model eğitimi                     (2. Kişi)
+├── tests/                     # pytest testleri
 ├── data/  models/  notebooks/  docs/
-└── .github/                   # CI, issue and PR templates
+└── .github/                   # CI, issue ve PR şablonları
 ```
 
-## Team
+## Ekip
 
-| Role | Responsibility | GitHub |
+| Rol | Sorumluluk | GitHub |
 |---|---|---|
-| Audio Processing & System Architecture | data, preprocessing, feature extraction | @TBD |
-| Machine Learning Engineering | models, evaluation, prediction engine | @TBD |
-| Application Development & System Integration | UI, visualisation, integration, reporting | @TBD |
+| Ses İşleme ve Sistem Mimarisi | veri, ön işleme, özellik çıkarımı | @TBD |
+| Yapay Zekâ ve Model Geliştirme | modeller, değerlendirme, tahmin motoru | @TBD |
+| Uygulama Geliştirme ve Sistem Entegrasyonu | arayüz, görselleştirme, entegrasyon, raporlama | [@ElifZeynepSungur](https://github.com/ElifZeynepSungur) |
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for the team workflow.
+Ekip çalışma düzeni için [CONTRIBUTING.md](CONTRIBUTING.md) dosyasına bakın.
 
-## Tech stack
+## Kullanılan teknolojiler
 
-Python · NumPy · Pandas · SciPy · Librosa · scikit-learn · (PyTorch, optional CNN) ·
+Python · NumPy · Pandas · SciPy · Librosa · scikit-learn · (PyTorch, opsiyonel CNN) ·
 Plotly · Matplotlib · Streamlit · fpdf2 · hashlib · pytest · GitHub Actions
 
-## Roadmap
+## Yol haritası
 
-- [x] Project structure, shared config, CI
-- [x] Streamlit UI: upload, microphone, playback, format checks
-- [x] Waveform, spectrogram, MFCC and probability charts
-- [x] Metadata, SHA-256 integrity, uncertainty warning, PDF report
-- [ ] Dataset selection and preparation
-- [ ] Random Forest and SVM models, hyperparameter tuning
-- [ ] Model comparison (accuracy, precision, recall, F1, confusion matrix)
-- [ ] Optional CNN model
-- [ ] Docker support and online demo
+- [x] Proje yapısı, ortak ayarlar, CI
+- [x] Streamlit arayüzü: dosya yükleme, mikrofon, dinleme, biçim kontrolü
+- [x] Dalga formu, spektrogram, MFCC ve olasılık grafikleri
+- [x] Metadata, SHA-256 bütünlük kontrolü, belirsiz tahmin uyarısı, PDF raporu
+- [ ] Veri setinin seçilmesi ve hazırlanması
+- [ ] Random Forest ve SVM modelleri, hiperparametre optimizasyonu
+- [ ] Model karşılaştırması (accuracy, precision, recall, F1, confusion matrix)
+- [ ] Opsiyonel CNN modeli
+- [ ] Docker desteği ve çevrim içi demo
+
+Yazı tipi: PDF raporlarında [DejaVu Sans](https://dejavu-fonts.github.io/) kullanılmaktadır (lisansı `src/soundscape/app/fonts/LICENSE.txt`).

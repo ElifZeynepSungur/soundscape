@@ -1,25 +1,25 @@
-# Data
+# Veri
 
-Audio files are **not** committed to Git (they are too large). Each team member
-downloads the dataset locally and places it like this:
+Ses dosyaları boyutları büyük olduğu için Git'e **eklenmez**. Her ekip üyesi
+veri setini kendi bilgisayarına indirir ve şu düzende yerleştirir:
 
 ```
 data/raw/
-├── street/   # City centre / street
-├── forest/   # Forest / nature
-├── office/   # Office
-├── home/     # Home
-└── metro/    # Metro station
+├── street/   # Şehir merkezi / cadde
+├── forest/   # Orman / doğa
+├── office/   # Ofis
+├── home/     # Ev
+└── metro/    # Metro istasyonu
 ```
 
-Folder names must match the keys of `CLASSES` in `src/soundscape/config.py`.
+Klasör adları `src/soundscape/config.py` içindeki `CLASSES` anahtarlarıyla birebir aynı olmalıdır.
 
-## Dataset
+## Veri seti
 
-<!-- Person 1: fill in once the dataset is chosen -->
-- **Source:** _TBD_ (candidates: TAU Urban Acoustic Scenes / DCASE, ESC-50, Freesound)
-- **Licence:** _TBD_
-- **Download:** _TBD_
-- **Label mapping:** _which original labels map to which of our 5 classes_
+<!-- 1. Kişi: veri seti seçilince doldurulacak -->
+- **Kaynak:** _belirlenecek_ (adaylar: TAU Urban Acoustic Scenes / DCASE, ESC-50, Freesound)
+- **Lisans:** _belirlenecek_
+- **İndirme:** _belirlenecek_
+- **Etiket eşlemesi:** _kaynaktaki hangi etiketlerin bizim 5 sınıfımızdan hangisine karşılık geldiği_
 
-`data/processed/` is for cached features (e.g. `.npy` files) produced by the pipeline.
+`data/processed/` klasörü, işlem hattının ürettiği önbelleğe alınmış özellikler (ör. `.npy` dosyaları) içindir.

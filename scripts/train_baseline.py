@@ -1,13 +1,14 @@
-"""Baseline training script: Random Forest on hand-crafted features.
+"""Temel eğitim betiği: el ile çıkarılan özellikler üzerinde Random Forest.
 
-Owner: Person 2. This is a starting point that produces a model file the app
-can load right away; replace/extend it with SVM, tuning, CNN and evaluation.
+Sorumlu: 2. Kişi. Uygulamanın hemen yükleyebileceği bir model dosyası üreten
+başlangıç noktasıdır; SVM, hiperparametre optimizasyonu, CNN ve değerlendirme
+ile genişletilmelidir.
 
-Usage:
+Kullanım:
     python scripts/train_baseline.py
     python scripts/train_baseline.py --data data/raw --out models/soundscape_model.joblib
 
-Expected data layout (folder names = class keys in src/soundscape/config.py):
+Beklenen veri düzeni (klasör adları = src/soundscape/config.py içindeki sınıf anahtarları):
     data/raw/street/*.wav
     data/raw/forest/*.wav
     ...
@@ -40,17 +41,17 @@ def build_dataset(data_dir: Path) -> tuple[np.ndarray, np.ndarray]:
     X, y = [], []
     for label in config.CLASS_NAMES:
         files = [p for p in sorted((data_dir / label).glob("*")) if p.suffix.lower() in AUDIO_EXTS]
-        print(f"{label:>8}: {len(files)} files")
+        print(f"{label:>8}: {len(files)} dosya")
         for path in files:
             try:
                 signal, sr = load_audio(path)
             except Exception as exc:
-                print(f"  skipped {path.name}: {exc}")
+                print(f"  atlandı {path.name}: {exc}")
                 continue
             X.append(extract_feature_vector(preprocess(signal, sr), sr))
             y.append(label)
     if not X:
-        raise SystemExit(f"No audio files found under {data_dir}. See data/README.md.")
+        raise SystemExit(f"{data_dir} altında ses dosyası bulunamadı. Ayrıntılar için data/README.md dosyasına bakın.")
     return np.stack(X), np.array(y)
 
 
@@ -73,11 +74,11 @@ def main() -> None:
             "model": model,
             "classes": list(model.classes_),
             "feature_version": FEATURE_VERSION,
-            "name": "Random Forest (baseline)",
+            "name": "Random Forest (temel model)",
         },
         args.out,
     )
-    print(f"Saved model to {args.out}")
+    print(f"Model kaydedildi: {args.out}")
 
 
 if __name__ == "__main__":

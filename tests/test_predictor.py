@@ -56,7 +56,7 @@ def test_sklearn_predictor_rejects_old_feature_version(model_file):
     bundle = joblib.load(model_file)
     bundle["feature_version"] = -1
     joblib.dump(bundle, model_file)
-    with pytest.raises(ValueError, match="feature version"):
+    with pytest.raises(ValueError, match="özellik sürümü"):
         SklearnPredictor(model_file)
 
 

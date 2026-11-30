@@ -1,6 +1,6 @@
-"""Loading and validating audio files.
+"""Ses dosyalarının yüklenmesi ve doğrulanması.
 
-Owner: Person 1. The app (Person 3) calls `validate_upload` before anything else.
+Sorumlu: 1. Kişi. Uygulama (3. Kişi) her şeyden önce `validate_upload` fonksiyonunu çağırır.
 """
 
 from __future__ import annotations
@@ -15,43 +15,47 @@ from soundscape import config
 
 
 class AudioValidationError(ValueError):
-    """Raised when an uploaded file cannot be used. The message is shown to the user."""
+    """Yüklenen dosya kullanılamadığında fırlatılır. Mesajı kullanıcıya olduğu gibi gösterilir."""
 
 
 def validate_upload(filename: str, data: bytes) -> str:
-    """Check name, size and emptiness of an uploaded file. Returns the lower-case extension."""
+    """Yüklenen dosyanın uzantısını, boyutunu ve boş olup olmadığını kontrol eder.
+
+    Küçük harfli dosya uzantısını döndürür.
+    """
     ext = Path(filename).suffix.lower().lstrip(".")
     if ext not in config.SUPPORTED_FORMATS:
         supported = ", ".join(config.SUPPORTED_FORMATS)
-        raise AudioValidationError(f"Unsupported format '.{ext}'. Supported formats: {supported}.")
+        shown = f"'.{ext}'" if ext else "uzantısız dosya"
+        raise AudioValidationError(f"Desteklenmeyen dosya biçimi: {shown}. Desteklenen biçimler: {supported}.")
     if not data:
-        raise AudioValidationError("The file is empty.")
+        raise AudioValidationError("Dosya boş.")
     size_mb = len(data) / (1024 * 1024)
     if size_mb > config.MAX_FILE_SIZE_MB:
         raise AudioValidationError(
-            f"The file is {size_mb:.1f} MB; the limit is {config.MAX_FILE_SIZE_MB} MB."
+            f"Dosya boyutu {size_mb:.1f} MB; en fazla {config.MAX_FILE_SIZE_MB} MB yüklenebilir."
         )
     return ext
 
 
 def load_audio(source: str | Path | bytes, sr: int = config.SAMPLE_RATE) -> tuple[np.ndarray, int]:
-    """Load audio as a mono float32 array resampled to `sr`.
+    """Sesi tek kanallı (mono) float32 dizi olarak yükler ve `sr` örnekleme hızına dönüştürür.
 
-    `source` may be a file path or the raw bytes of an uploaded file.
+    `source` bir dosya yolu ya da yüklenen dosyanın ham baytları olabilir.
     """
     try:
         if isinstance(source, (bytes, bytearray)):
             y, sr_out = librosa.load(io.BytesIO(source), sr=sr, mono=True)
         else:
             y, sr_out = librosa.load(str(source), sr=sr, mono=True)
-    except Exception as exc:  # librosa/soundfile raise many different types
-        raise AudioValidationError(f"The audio could not be decoded ({type(exc).__name__}).") from exc
+    except Exception as exc:  # librosa/soundfile çok farklı türde hatalar fırlatabiliyor
+        raise AudioValidationError(f"Ses dosyası çözümlenemedi ({type(exc).__name__}).") from exc
 
     if y.size == 0:
-        raise AudioValidationError("The file contains no audio samples.")
+        raise AudioValidationError("Dosyada ses verisi bulunamadı.")
     duration = y.size / sr_out
     if duration < config.MIN_DURATION_SEC:
         raise AudioValidationError(
-            f"The recording is {duration:.2f} s long; at least {config.MIN_DURATION_SEC:.0f} s is needed."
+            f"Kayıt {duration:.2f} saniye; analiz için en az {config.MIN_DURATION_SEC:.0f} saniye gerekiyor."
         )
     return y.astype(np.float32), sr_out

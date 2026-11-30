@@ -1,8 +1,8 @@
-"""Feature extraction.
+"""Özellik çıkarımı.
 
-Owner: Person 1. Person 2's models are trained on the output of
-`extract_feature_vector`, so its length and order must stay stable; if you
-change it, retrain the model and bump FEATURE_VERSION.
+Sorumlu: 1. Kişi. 2. Kişinin modelleri `extract_feature_vector` çıktısıyla
+eğitilir; bu yüzden vektörün uzunluğu ve sırası sabit kalmalıdır. Değiştirirseniz
+FEATURE_VERSION değerini artırın ve modeli yeniden eğitin.
 """
 
 from __future__ import annotations
@@ -16,14 +16,14 @@ FEATURE_VERSION = 1
 
 
 def compute_mfcc(y: np.ndarray, sr: int, n_mfcc: int = config.N_MFCC) -> np.ndarray:
-    """MFCC matrix of shape (n_mfcc, frames)."""
+    """(n_mfcc, çerçeve sayısı) boyutunda MFCC matrisi."""
     return librosa.feature.mfcc(
         y=y, sr=sr, n_mfcc=n_mfcc, n_fft=config.N_FFT, hop_length=config.HOP_LENGTH
     )
 
 
 def compute_mel_spectrogram(y: np.ndarray, sr: int) -> np.ndarray:
-    """Mel spectrogram in dB, shape (n_mels, frames)."""
+    """dB cinsinden mel spektrogram, (n_mels, çerçeve sayısı) boyutunda."""
     mel = librosa.feature.melspectrogram(
         y=y, sr=sr, n_fft=config.N_FFT, hop_length=config.HOP_LENGTH, n_mels=config.N_MELS
     )
@@ -31,10 +31,11 @@ def compute_mel_spectrogram(y: np.ndarray, sr: int) -> np.ndarray:
 
 
 def extract_feature_vector(y: np.ndarray, sr: int) -> np.ndarray:
-    """Fixed-length 1-D feature vector for classical models (RF, SVM).
+    """Klasik modeller (Random Forest, SVM) için sabit uzunlukta tek boyutlu özellik vektörü.
 
-    Layout: MFCC mean (40) + MFCC std (40) + spectral centroid, bandwidth,
-    rolloff, zero-crossing rate and RMS, each as mean and std (10) = 90 values.
+    Yapısı: MFCC ortalaması (40) + MFCC standart sapması (40) + spektral merkez,
+    bant genişliği, rolloff, sıfır geçiş oranı ve RMS için ortalama ve standart
+    sapma (10) = toplam 90 değer.
     """
     mfcc = compute_mfcc(y, sr)
     kwargs = {"n_fft": config.N_FFT, "hop_length": config.HOP_LENGTH}

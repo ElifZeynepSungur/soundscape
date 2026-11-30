@@ -1,4 +1,4 @@
-"""File integrity hashes, computed on the exact bytes the user uploaded."""
+"""Dosya bütünlüğü özetleri; kullanıcının yüklediği baytların kendisi üzerinden hesaplanır."""
 
 from __future__ import annotations
 
@@ -6,10 +6,10 @@ import hashlib
 
 
 def compute_hashes(data: bytes) -> dict[str, str]:
-    """Return MD5, SHA-1 and SHA-256 hex digests of `data`.
+    """`data` için MD5, SHA-1 ve SHA-256 özet değerlerini (hex) döndürür.
 
-    SHA-256 is the reference value; MD5 and SHA-1 are included because many
-    forensic tools still report them.
+    Referans değer SHA-256'dır. MD5 ve SHA-1, birçok adli bilişim aracı hâlâ
+    bunları raporladığı için karşılaştırma amacıyla eklenmiştir.
     """
     return {
         "MD5": hashlib.md5(data).hexdigest(),

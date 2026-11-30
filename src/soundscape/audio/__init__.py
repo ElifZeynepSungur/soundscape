@@ -1,6 +1,6 @@
-"""Audio loading, preprocessing and feature extraction.
+"""Ses yükleme, ön işleme ve özellik çıkarımı.
 
-Owner: Person 1 (Audio Processing & System Architecture).
+Sorumlu: 1. Kişi (Ses İşleme ve Sistem Mimarisi).
 """
 
 from .features import compute_mel_spectrogram, compute_mfcc, extract_feature_vector

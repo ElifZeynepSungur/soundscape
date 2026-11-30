@@ -1,4 +1,4 @@
-"""Tests for Person 3's modules: pipeline integration, plots, PDF report and the Streamlit UI."""
+"""3. Kişinin modüllerinin testleri: entegrasyon, grafikler, PDF raporu ve Streamlit arayüzü."""
 
 from pathlib import Path
 
@@ -49,4 +49,4 @@ def test_streamlit_app_starts_without_errors():
 
     at = AppTest.from_file(str(APP_PATH), default_timeout=60).run()
     assert not at.exception
-    assert at.header[0].value == "Analyse a recording"
+    assert at.header[0].value == "Ses kaydı analizi"

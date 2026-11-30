@@ -1,4 +1,4 @@
-"""User interface, visualisation and reporting.
+"""Kullanıcı arayüzü, görselleştirme ve raporlama.
 
-Owner: Person 3 (Application Development & System Integration).
+Sorumlu: 3. Kişi (Uygulama Geliştirme ve Sistem Entegrasyonu).
 """

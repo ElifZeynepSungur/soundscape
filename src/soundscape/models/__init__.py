@@ -1,6 +1,6 @@
-"""Models and the prediction engine.
+"""Modeller ve tahmin motoru.
 
-Owner: Person 2 (Machine Learning Engineering).
+Sorumlu: 2. Kişi (Yapay Zekâ ve Model Geliştirme).
 """
 
 from .predictor import DemoPredictor, Prediction, Predictor, SklearnPredictor, load_predictor

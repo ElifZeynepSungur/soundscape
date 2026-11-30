@@ -1,0 +1,17 @@
+[project]
+name = "soundscape"
+version = "0.1.0"
+description = "AI-based acoustic environment classification with forensic reporting"
+requires-python = ">=3.10"
+readme = "README.md"
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 120
+src = ["src"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B"]
